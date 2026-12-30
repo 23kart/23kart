@@ -1,0 +1,39 @@
+name: GitHub-Profile-Summary-Cards
+
+on:
+  schedule:
+    # Runs once everday at 00:00 UTC
+    - cron: "4 0 * * *"
+  workflow_dispatch:   #manual "Run workflow" button
+
+jobs:
+  build:
+    name: Generate profile statistics
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    permissions:
+      contents: write
+
+    concurrency: 
+      group: profile-summary-cards
+      cancel-in-progress: false
+
+    steps:
+      - name: Checkout profile repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Generate GitHub Profile Summary Cards
+        uses: vn7n24fzkq/github-profile-summary-cards@release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GH_SUMMARY_TOKEN }}
+        with:
+          USERNAME: ${{ github.repository_owner }}
+          BRANCH_NAME: main
+          TIME_ZONE: Asia/Kolkata
+          THEME: solarized
+          EXCLUDE: ""
+          AUTO_PUSH: true
+          ANIMATION: ""
